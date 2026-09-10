@@ -1,0 +1,20 @@
+Matthew Tibbitts 9/9/26
+
+CH 1.1 Introduction and Concepts of Learning
+
+Machine Learning (ML) is a broad field within artificial intelligence (AI) and statistis. 
+- Involves the design of algorithms that learn by example (directly from the data).
+- ML iis (broadly) pattern recognition. 
+- No real intelligence even though it may appear so.
+
+Datasets are collections of data points.
+- Data points are represented by Vectors, e.g. Ordered sets of Numberes
+- EX an Image can be represented by its RGB values
+
+A vector denoted x and label to predict is y.
+The vector for the ith datapoint is called x_i.
+The Training dataset of n data points is denoted S = {(x_i, y_i)}^n_(i=1)
+Sometimes the data points are called examples, observations, or instances with labels.
+The variables within the x vector are called features, explanatory variables, independent variables, or covariates.
+(we use Features for x, and Target for y)
+
