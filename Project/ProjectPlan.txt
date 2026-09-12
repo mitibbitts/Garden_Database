@@ -1,0 +1,14 @@
+Matthew Tibbitts 9/9/26
+The Plan
+
+Idea: Train a model to determine the priority of email responses.
+
+Obvious things to note:
+- Model needs to filter into "Urgent", "Important", "This Week", "Next Week", "Later", and "No Response Needed"
+- Might be fun to add a flag for spam/junk/promotional emails, with a button to unsubscribe from them.
+- Model needs to learn from user feedback, if user marks an email as one category the predictions should adjust
+- Model needs to be able to run locally for privacy (and ethical) reasons.
+
+Base model might be trained on a large dataset from Kaggle or something, ideally the model will then be able to be downloaded and locally hosted.
+
+With luck the model itself will fulful the final project goals of CSC461 and CSC581. Whole project with GUI/Localhost for CSC499.
