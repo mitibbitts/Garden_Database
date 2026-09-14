@@ -66,3 +66,4 @@ Symetric matrix A + A^T
 Orthagonal Matrix A^T A == AA^T = I, A^-1 = A^T
 
 Use pytorch instead of numpy for machinelearning
+
