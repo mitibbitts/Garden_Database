@@ -1,0 +1,52 @@
+Matthew Tibbitts 9/14/26
+
+Proto P Net
+
+Throughout medical applications of machine learning (Is the slide deck)
+
+In medical computer vision there are many confounding factors.
+An example is Pneumothorax, collapsed lung. The AI got good at detecting the TREATMENT (aka the Thorax tube), rather than
+the collapsed lung itself.
+
+Black Box model - Opaque reasoning, cannot explain its decisions, undetected confounding
+
+Interpretable model - []
+
+Case-based reasoning - Can be used for any data type, dates to the beginning of AI, K-nearest neighbors
+
+K based has scale problems (n comparisons) so we use Prototype-based methods (p comparisons), selects a set of p prototypes
+and only compares new items to each prototype.
+Ex. Image comparison will take part of an image, such as comparing bird feet, feathers, wings, heads, etc.
+
+Each Prototype has a Class Connection (CC) vector:
+
+CC (h_p) = [class 1, class 2, class 3, ..., class C] [-1.01, 1.000, -1.05, ...]
+Says what looking at said prototype means
+S_Pi * CC_Pi = CS_Pi
+
+Components
+1. Learning meaningful comparison function
+    - An image is 3 channels, goes through convolutional neural network layers
+    - Close = High similarity
+    - Far = Low similarity
+    - Uses 128 Dimensional Vector Space (also known as Latent Space, Embeded Space, or Feature Space)
+    - Prototypes start as loose free 128dim vectors in the space
+    - m prototypes
+    - the output for a single prototype is 1x6x6, with the layer being px6x6
+2. Learn prototypes
+    - Cross entropy: Low when model is accurate, High when innacurate
+    - When the clusturing structure works well, each image will be close to a prototype of its own class
+        - E.g. Green images will be close to green prototypes, and more importantly far from blue prototypes, and vice versa
+    - Project the prototype slightly onto the nearest training image patch. Will most likely cause some accuracy loss but
+        that loss can be bounded.
+3. Use comparison to prototypes to form the predictions.
+    - Class c score: y_c = Sum_prototypes sim(x,p) * h_p
+    Where sim = Similarity and h_p is the connection of prototype p to class c
+
+    EX:
+    [Cardinal, CCS, Albatros] = (pic 1) 0.5 [-1, 1, -1] + (pic 2) 16.5 * [1, -1, -1] + (pic 3) 1 * [-1, -1, 1] ->
+    [-0.5 + 16.5 - 1, 0.5 - 16.5 - 1, -0.5 - 16.5 + 1] = [ Cardinal, CCS, Albatros] ->
+    S_Pi * h_p = [15, -17, -16] = [Cardinal, CCS, Albatros]
+
+    Meaning, how similar is the image to the prototype, made by comparing all 36 128dim vector to the prototype
+    128dim vector.  
