@@ -50,3 +50,9 @@ Components
 
     Meaning, how similar is the image to the prototype, made by comparing all 36 128dim vector to the prototype
     128dim vector.  
+
+    When are interpretable neural networks most useful?
+    - Inherently-explaining, high performance models
+    - Defined a new form of interpretability for vision
+    - High stakes decisions
+    - For domains where deep learning dominates
