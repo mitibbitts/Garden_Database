@@ -1,0 +1,68 @@
+Matthew Tibbitts 9/14/26
+
+Scalar: Integers, Real Numbers, Rational Numbers, etc.
+in the equation y = mx + b, b is a scalar, as is m
+ax^2 + bx + c: a,b,c are scalars
+
+Vectors: an array of scalars
+n dimensional means the vector has n elements
+
+Norms: Functions that measure the magnitude (length) of a vector
+- Strictly positive except the zero vector (which has to be zero)
+- think about the distance between zero and the point represented by the vector
+
+f(x) = 0 => x = 0
+f(x+y) <= f(x) + f(y) (triangle inequality)
+for all a in the reals, f(ax) = |a| * f(x)
+
+a vector multiplied by a scalar, the norm must also be multiplied by the absolute value of the scalar.
+
+l_1-norm: ||x||_1 = SUM^n_{i=1} |x_i|
+l_2-norm: ||x||_2 = (SUM^n_{i=1} x^2_i)^(1/2)
+(l zero'th norm) max norm: ||x||_infinity = max_i |x_i|
+
+Matrices and Tensors
+Matrix - 2d array of elements
+[A_1,1 A_1,2
+A_2,1 A_2,2] mxn A in Reals^mxn
+
+Tensors
+- homogeneous arrays that may have zero or more dimensions
+
+Matrix multiplication
+C = AB
+C_i,j = SUM_k A_i,k B_k,j
+
+EX: A is 4x2, B 3x2
+A       B
+1 2     1 2 3
+3 4     4 5 6
+5 6
+7 8
+
+AB = 
+, 1*2 +2*5,             - 12 -
+, ,                 =   - -  -
+, , 3*5 + 6*6           - - 51
+, ,                     - - -
+
+Dot product
+[x1, x2, ..., xn] [y1
+                   y2
+                   y3
+                   ...
+                   yn]
+
+x^T y = SUM^n_i=1 x_i * y_i =
+
+Matrix transpose (A^T)_i,j = A_j,i 3x2 becomes 2x3
+A_1,1 A_1,2     A_1,1 A_2,1 A_3,1
+A_2,1 A_2,2 ->  A_2,1 A_2,2 A_3,2
+A_3,1 A_3,2
+
+Special Matrices and Vectors:
+Unit Vector ||x||_2 = 1
+Symetric matrix A + A^T
+Orthagonal Matrix A^T A == AA^T = I, A^-1 = A^T
+
+Use pytorch instead of numpy for machinelearning
