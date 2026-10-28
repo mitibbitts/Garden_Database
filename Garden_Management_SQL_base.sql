@@ -1,13 +1,13 @@
 CREATE TABLE PLANT
 (
-  ID INT,
+  plant_ID INT,
   latin_name VARCHAR(100),
   colloquial_name VARCHAR(100),
   elevation INT,
-  percipitation INT,
+  precipitation INT,
   sunlight VARCHAR(30),
   num_harvests INT,
-  PRIMARY KEY (ID)
+  PRIMARY KEY (plant_ID)
 );
 
 CREATE TABLE STALL_INVENTORY
@@ -16,7 +16,7 @@ CREATE TABLE STALL_INVENTORY
 
 CREATE TABLE MARKET_STALLS
 (
-  name VARCHAR(100),
+  vendor_name VARCHAR(100),
   stall_number INT,
   street_num INT,
   street_name VARCHAR(100),
@@ -38,9 +38,9 @@ CREATE TABLE MARKET_STALLS
 CREATE TABLE WATER_ALLOTMENT
 (
   watering_frequency INT,
-  ID INT,
+  p_ID INT,
   PRIMARY KEY (watering_frequency),
-  FOREIGN KEY (ID) REFERENCES PLANT(ID)
+  FOREIGN KEY (p_ID) REFERENCES PLANT(plant_ID)
 );
 
 CREATE TABLE GARDENER
@@ -54,6 +54,7 @@ CREATE TABLE GARDENER
   street_name VARCHAR(100),
   appartment_num VARCHAR(10),
   city VARCHAR(100),
+  state VARCHAR(100),
   country VARCHAR(50),
   zip_code VARCHAR(10),
   date_of_birth DATE,
@@ -70,35 +71,35 @@ CREATE TABLE HORTICULTURE_CLASS
   course_id INT,
   title VARCHAR(100),
   university VARCHAR(100),
-  course_id INT,
+  prerequisite_id INT,
   PRIMARY KEY (course_id),
-  FOREIGN KEY (course_id) REFERENCES HORTICULTURE_CLASS(course_id) // warning: circular dependency detected
+  FOREIGN KEY (prerequisite_id) REFERENCES HORTICULTURE_CLASS(course_id) // warning: circular dependency detected
 );
 
 CREATE TABLE GARDEN_PLOT
 (
   minimum_gardeners_needed INT,
   garden_plot_id INT,
-  ID INT,
+  p_ID INT,
   PRIMARY KEY (garden_plot_id),
-  FOREIGN KEY (ID) REFERENCES PLANT(ID)
+  FOREIGN KEY (p_ID) REFERENCES PLANT(plant_ID)
 );
 
 CREATE TABLE CARETAKER
 (
-  ID INT,
+  p_ID INT,
   employee_id INT,
-  PRIMARY KEY (ID, employee_id),
-  FOREIGN KEY (ID) REFERENCES PLANT(ID),
+  PRIMARY KEY (p_ID, employee_id),
+  FOREIGN KEY (p_ID) REFERENCES PLANT(plant_ID),
   FOREIGN KEY (employee_id) REFERENCES GARDENER(employee_id)
 );
 
 CREATE TABLE HORICULTURE
 (
-  ID INT,
+  p_ID INT,
   course_id INT,
-  PRIMARY KEY (ID, course_id),
-  FOREIGN KEY (ID) REFERENCES PLANT(ID),
+  PRIMARY KEY (p_ID, course_id),
+  FOREIGN KEY (p_ID) REFERENCES PLANT(plant_ID),
   FOREIGN KEY (course_id) REFERENCES HORTICULTURE_CLASS(course_id)
 );
 
@@ -113,10 +114,10 @@ CREATE TABLE TRAINING
 
 CREATE TABLE LISTING
 (
-  ID INT,
+  p_ID INT,
   stall_number INT,
-  PRIMARY KEY (ID, stall_number),
-  FOREIGN KEY (ID) REFERENCES PLANT(ID),
+  PRIMARY KEY (p_ID, stall_number),
+  FOREIGN KEY (p_ID) REFERENCES PLANT(plant_ID),
   FOREIGN KEY (stall_number) REFERENCES MARKET_STALLS(stall_number)
 );
 
@@ -132,17 +133,17 @@ CREATE TABLE WORK_SCHEDULED
 CREATE TABLE PLANT_CATEGORY
 (
   category VARCHAR(50),
-  ID INT,
-  PRIMARY KEY (category, ID),
-  FOREIGN KEY (ID) REFERENCES PLANT(ID)
+  p_ID INT,
+  PRIMARY KEY (category, p_ID),
+  FOREIGN KEY (p_ID) REFERENCES PLANT(plant_ID)
 );
 
 CREATE TABLE PLANT_SEASONS_GROWING
 (
   seasons_growing VARCHAR(20),
-  ID INT,
-  PRIMARY KEY (seasons_growing, ID),
-  FOREIGN KEY (ID) REFERENCES PLANT(ID)
+  p_ID INT,
+  PRIMARY KEY (seasons_growing, p_ID),
+  FOREIGN KEY (p_ID) REFERENCES PLANT(plant_ID)
 );
 
 CREATE TABLE GARDENER_ADDRESS
