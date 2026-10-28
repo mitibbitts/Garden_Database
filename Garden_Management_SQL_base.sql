@@ -1,8 +1,14 @@
--- DB Creation
+##==============
+## DB Creation
+##==============
 drop schema if exists garden_management_system;
 create schema garden_management_system;
 
 use garden_management_system;
+
+##==============
+## Creating Tables
+##==============
 
 CREATE TABLE PLANT
 (
@@ -30,6 +36,7 @@ ALTER TABLE PLANT ADD FOREIGN KEY (product_id) REFERENCES HARVEST(plant_product_
 CREATE TABLE MARKET_STALLS
 (
   vendor_name VARCHAR(100),
+  stall_id INT,
   stall_number INT,
   street_num INT,
   street_name VARCHAR(100),
@@ -37,21 +44,22 @@ CREATE TABLE MARKET_STALLS
   state VARCHAR(50),
   country VARCHAR(50),
   zip VARCHAR(10),
-  PRIMARY KEY (stall_number, street_num, street_name, city, state, country)
+  PRIMARY KEY (stall_id)
 );
+#drop table MARKET_STALLS;
 
 CREATE TABLE STALL_INVENTORY
 (
 	product_id INT,
     product_name VARCHAR(100),
     amount INT,
-    stall_id VARCHAR(311),
+    stall_id INT,
     PRIMARY KEY (product_id),
     FOREIGN KEY STALL_INVENTORY(product_id) REFERENCES HARVEST(plant_product_id),
-    FOREIGN KEY STALL_INVENTORY(stall_id) REFERENCES MARKET_STALLS(CONCAT(CAST(stall_number AS VARCHAR(3)), ' ', CAST(street_number AS VARCHAR(3)), ' ', street_name, ' ', city, ' ', state, ' ', country))
+    FOREIGN KEY STALL_INVENTORY(stall_id) REFERENCES MARKET_STALLS(stall_id)
 );
 
-drop table STALL_INVENTORY;
+#drop table STALL_INVENTORY;
 
 CREATE TABLE WATER_ALLOTMENT
 (
@@ -77,11 +85,11 @@ CREATE TABLE GARDENER
   zip_code VARCHAR(10),
   date_of_birth DATE,
   schedule VARCHAR(100),
-  stall_number INT,
+  stall_id INT,
   watering_frequency INT,
   PRIMARY KEY (employee_id),
-  FOREIGN KEY (stall_number) REFERENCES MARKET_STALLS(stall_number),
-  FOREIGN KEY (watering_frequency) REFERENCES WATER_ALLOTMENT(watering_frequency)
+  FOREIGN KEY (stall_id) REFERENCES MARKET_STALLS(stall_id),
+  FOREIGN KEY GARDENER(watering_frequency) REFERENCES WATER_ALLOTMENT(watering_frequency)
 );
 
 CREATE TABLE HORTICULTURE_CLASS
@@ -91,7 +99,7 @@ CREATE TABLE HORTICULTURE_CLASS
   university VARCHAR(100),
   prerequisite_id INT,
   PRIMARY KEY (course_id),
-  FOREIGN KEY (prerequisite_id) REFERENCES HORTICULTURE_CLASS(course_id) // warning: circular dependency detected
+  FOREIGN KEY (prerequisite_id) REFERENCES HORTICULTURE_CLASS(course_id)
 );
 
 CREATE TABLE GARDEN_PLOT
@@ -133,10 +141,10 @@ CREATE TABLE TRAINING
 CREATE TABLE LISTING
 (
   p_ID INT,
-  stall_number INT,
-  PRIMARY KEY (p_ID, stall_number),
+  stall_id INT,
+  PRIMARY KEY (p_ID, stall_id),
   FOREIGN KEY (p_ID) REFERENCES PLANT(plant_ID),
-  FOREIGN KEY (stall_number) REFERENCES MARKET_STALLS(stall_number)
+  FOREIGN KEY (stall_id) REFERENCES MARKET_STALLS(stall_id)
 );
 
 CREATE TABLE WORK_SCHEDULED
@@ -191,17 +199,9 @@ CREATE TABLE HORTICULTURE_CLASS_TYPE
 CREATE TABLE MARKET_STALLS_PAYMENT_METHOD
 (
   payment_method VARCHAR(30),
-  stall_number INT,
-  PRIMARY KEY (payment_method, stall_number),
-  FOREIGN KEY (stall_number) REFERENCES MARKET_STALLS(stall_number)
-);
-
-CREATE TABLE STALL_INVENTORY_PRODUCTS
-(
-  products VARCHAR(100),
-  ,
-  PRIMARY KEY (products, ),
-  FOREIGN KEY () REFERENCES STALL_INVENTORY()
+  stall_id INT,
+  PRIMARY KEY (payment_method, stall_id),
+  FOREIGN KEY (stall_id) REFERENCES MARKET_STALLS(stall_id)
 );
 
 CREATE TABLE GARDEN_PLOT_ACTIVE_SEASON
@@ -219,3 +219,12 @@ CREATE TABLE WATER_ALLOTMENT_WATER_AMMOUNT
   PRIMARY KEY (water_ammount, watering_frequency),
   FOREIGN KEY (watering_frequency) REFERENCES WATER_ALLOTMENT(watering_frequency)
 );
+
+##==============
+## Adding data
+##==============
+
+
+##==============
+## Seach Queries
+##==============
