@@ -55,8 +55,8 @@ CREATE TABLE STALL_INVENTORY
     amount INT,
     stall_id INT,
     PRIMARY KEY (product_id),
-    FOREIGN KEY STALL_INVENTORY(product_id) REFERENCES HARVEST(plant_product_id),
-    FOREIGN KEY STALL_INVENTORY(stall_id) REFERENCES MARKET_STALLS(stall_id)
+    FOREIGN KEY (product_id) REFERENCES HARVEST(plant_product_id),
+    FOREIGN KEY (stall_id) REFERENCES MARKET_STALLS(stall_id)
 );
 
 #drop table STALL_INVENTORY;
@@ -78,7 +78,7 @@ CREATE TABLE GARDENER
   salary DECIMAL(10,2),
   house_number INT,
   street_name VARCHAR(100),
-  appartment_num VARCHAR(10),
+  apartment_num VARCHAR(10),
   city VARCHAR(100),
   state VARCHAR(100),
   country VARCHAR(50),
@@ -89,7 +89,7 @@ CREATE TABLE GARDENER
   watering_frequency INT,
   PRIMARY KEY (employee_id),
   FOREIGN KEY (stall_id) REFERENCES MARKET_STALLS(stall_id),
-  FOREIGN KEY GARDENER(watering_frequency) REFERENCES WATER_ALLOTMENT(watering_frequency)
+  FOREIGN KEY (watering_frequency) REFERENCES WATER_ALLOTMENT(watering_frequency)
 );
 
 CREATE TABLE HORTICULTURE_CLASS
@@ -120,7 +120,7 @@ CREATE TABLE CARETAKER
   FOREIGN KEY (employee_id) REFERENCES GARDENER(employee_id)
 );
 
-CREATE TABLE HORICULTURE
+CREATE TABLE HORTICULTURE
 (
   p_ID INT,
   course_id INT,
@@ -212,11 +212,11 @@ CREATE TABLE GARDEN_PLOT_ACTIVE_SEASON
   FOREIGN KEY (garden_plot_id) REFERENCES GARDEN_PLOT(garden_plot_id)
 );
 
-CREATE TABLE WATER_ALLOTMENT_WATER_AMMOUNT
+CREATE TABLE WATER_ALLOTMENT_WATER_AMOUNT
 (
-  water_ammount DECIMAL(8,2),
+  water_amount DECIMAL(8,2),
   watering_frequency INT,
-  PRIMARY KEY (water_ammount, watering_frequency),
+  PRIMARY KEY (water_amount, watering_frequency),
   FOREIGN KEY (watering_frequency) REFERENCES WATER_ALLOTMENT(watering_frequency)
 );
 
@@ -226,5 +226,5 @@ CREATE TABLE WATER_ALLOTMENT_WATER_AMMOUNT
 
 
 ##==============
-## Seach Queries
+## Search Queries
 ##==============
