@@ -1,11 +1,11 @@
 CREATE TABLE PLANT
 (
-  ID INT NOT NULL,
-  latin_name INT NOT NULL,
-  colloquial_name INT,
-  elevation INT NOT NULL,
-  percipitation INT NOT NULL,
-  sunlight INT NOT NULL,
+  ID INT,
+  latin_name VARCHAR(100),
+  colloquial_name VARCHAR(100),
+  elevation INT,
+  percipitation INT,
+  sunlight VARCHAR(30),
   num_harvests INT,
   PRIMARY KEY (ID)
 );
@@ -16,14 +16,14 @@ CREATE TABLE STALL_INVENTORY
 
 CREATE TABLE MARKET_STALLS
 (
-  name INT NOT NULL,
-  stall_number INT NOT NULL,
-  street_num INT NOT NULL,
-  street_name INT NOT NULL,
-  city INT NOT NULL,
-  state INT NOT NULL,
-  country INT NOT NULL,
-  zip INT NOT NULL,
+  name VARCHAR(100),
+  stall_number INT,
+  street_num INT,
+  street_name VARCHAR(100),
+  city VARCHAR(100),
+  state VARCHAR(50),
+  country VARCHAR(50),
+  zip VARCHAR(10),
   ,
   PRIMARY KEY (stall_number),
   FOREIGN KEY () REFERENCES STALL_INVENTORY(),
@@ -37,29 +37,29 @@ CREATE TABLE MARKET_STALLS
 
 CREATE TABLE WATER_ALLOTMENT
 (
-  watering_frequency INT NOT NULL,
-  ID INT NOT NULL,
+  watering_frequency INT,
+  ID INT,
   PRIMARY KEY (watering_frequency),
   FOREIGN KEY (ID) REFERENCES PLANT(ID)
 );
 
 CREATE TABLE GARDENER
 (
-  employee_id INT NOT NULL,
-  first_name INT NOT NULL,
-  middle_name INT NOT NULL,
-  last_name INT NOT NULL,
-  salary INT NOT NULL,
-  house_number INT NOT NULL,
-  street_name INT NOT NULL,
-  appartment_num INT,
-  city INT NOT NULL,
-  country INT NOT NULL,
-  zip_code INT NOT NULL,
-  date_of_birth INT NOT NULL,
-  schedule INT NOT NULL,
-  stall_number INT NOT NULL,
-  watering_frequency INT NOT NULL,
+  employee_id INT,
+  first_name VARCHAR(50),
+  middle_name VARCHAR(50),
+  last_name VARCHAR(50),
+  salary DECIMAL(10,2),
+  house_number INT,
+  street_name VARCHAR(100),
+  appartment_num VARCHAR(10),
+  city VARCHAR(100),
+  country VARCHAR(50),
+  zip_code VARCHAR(10),
+  date_of_birth DATE,
+  schedule VARCHAR(100),
+  stall_number INT,
+  watering_frequency INT,
   PRIMARY KEY (employee_id),
   FOREIGN KEY (stall_number) REFERENCES MARKET_STALLS(stall_number),
   FOREIGN KEY (watering_frequency) REFERENCES WATER_ALLOTMENT(watering_frequency)
@@ -67,27 +67,27 @@ CREATE TABLE GARDENER
 
 CREATE TABLE HORTICULTURE_CLASS
 (
-  course_id INT NOT NULL,
-  title INT NOT NULL,
-  university INT,
-  course_id INT NOT NULL,
+  course_id INT,
+  title VARCHAR(100),
+  university VARCHAR(100),
+  course_id INT,
   PRIMARY KEY (course_id),
   FOREIGN KEY (course_id) REFERENCES HORTICULTURE_CLASS(course_id) // warning: circular dependency detected
 );
 
 CREATE TABLE GARDEN_PLOT
 (
-  minimum_gardeners_needed INT NOT NULL,
-  garden_plot_id INT NOT NULL,
-  ID INT NOT NULL,
+  minimum_gardeners_needed INT,
+  garden_plot_id INT,
+  ID INT,
   PRIMARY KEY (garden_plot_id),
   FOREIGN KEY (ID) REFERENCES PLANT(ID)
 );
 
 CREATE TABLE CARETAKER
 (
-  ID INT NOT NULL,
-  employee_id INT NOT NULL,
+  ID INT,
+  employee_id INT,
   PRIMARY KEY (ID, employee_id),
   FOREIGN KEY (ID) REFERENCES PLANT(ID),
   FOREIGN KEY (employee_id) REFERENCES GARDENER(employee_id)
@@ -95,8 +95,8 @@ CREATE TABLE CARETAKER
 
 CREATE TABLE HORICULTURE
 (
-  ID INT NOT NULL,
-  course_id INT NOT NULL,
+  ID INT,
+  course_id INT,
   PRIMARY KEY (ID, course_id),
   FOREIGN KEY (ID) REFERENCES PLANT(ID),
   FOREIGN KEY (course_id) REFERENCES HORTICULTURE_CLASS(course_id)
@@ -104,8 +104,8 @@ CREATE TABLE HORICULTURE
 
 CREATE TABLE TRAINING
 (
-  course_id INT NOT NULL,
-  employee_id INT NOT NULL,
+  course_id INT,
+  employee_id INT,
   PRIMARY KEY (course_id, employee_id),
   FOREIGN KEY (course_id) REFERENCES HORTICULTURE_CLASS(course_id),
   FOREIGN KEY (employee_id) REFERENCES GARDENER(employee_id)
@@ -113,8 +113,8 @@ CREATE TABLE TRAINING
 
 CREATE TABLE LISTING
 (
-  ID INT NOT NULL,
-  stall_number INT NOT NULL,
+  ID INT,
+  stall_number INT,
   PRIMARY KEY (ID, stall_number),
   FOREIGN KEY (ID) REFERENCES PLANT(ID),
   FOREIGN KEY (stall_number) REFERENCES MARKET_STALLS(stall_number)
@@ -122,8 +122,8 @@ CREATE TABLE LISTING
 
 CREATE TABLE WORK_SCHEDULED
 (
-  garden_plot_id INT NOT NULL,
-  employee_id INT NOT NULL,
+  garden_plot_id INT,
+  employee_id INT,
   PRIMARY KEY (garden_plot_id, employee_id),
   FOREIGN KEY (garden_plot_id) REFERENCES GARDEN_PLOT(garden_plot_id),
   FOREIGN KEY (employee_id) REFERENCES GARDENER(employee_id)
@@ -131,55 +131,55 @@ CREATE TABLE WORK_SCHEDULED
 
 CREATE TABLE PLANT_CATEGORY
 (
-  category INT NOT NULL,
-  ID INT NOT NULL,
+  category VARCHAR(50),
+  ID INT,
   PRIMARY KEY (category, ID),
   FOREIGN KEY (ID) REFERENCES PLANT(ID)
 );
 
 CREATE TABLE PLANT_SEASONS_GROWING
 (
-  seasons_growing INT NOT NULL,
-  ID INT NOT NULL,
+  seasons_growing VARCHAR(20),
+  ID INT,
   PRIMARY KEY (seasons_growing, ID),
   FOREIGN KEY (ID) REFERENCES PLANT(ID)
 );
 
 CREATE TABLE GARDENER_ADDRESS
 (
-  address INT NOT NULL,
-  employee_id INT NOT NULL,
+  address VARCHAR(200),
+  employee_id INT,
   PRIMARY KEY (address, employee_id),
   FOREIGN KEY (employee_id) REFERENCES GARDENER(employee_id)
 );
 
 CREATE TABLE GARDENER_PHONE_NUMBER
 (
-  phone_number INT NOT NULL,
-  employee_id INT NOT NULL,
+  phone_number VARCHAR(20),
+  employee_id INT,
   PRIMARY KEY (phone_number, employee_id),
   FOREIGN KEY (employee_id) REFERENCES GARDENER(employee_id)
 );
 
 CREATE TABLE HORTICULTURE_CLASS_TYPE
 (
-  type INT NOT NULL,
-  course_id INT NOT NULL,
+  type VARCHAR(50),
+  course_id INT,
   PRIMARY KEY (type, course_id),
   FOREIGN KEY (course_id) REFERENCES HORTICULTURE_CLASS(course_id)
 );
 
 CREATE TABLE MARKET_STALLS_PAYMENT_METHOD
 (
-  payment_method INT NOT NULL,
-  stall_number INT NOT NULL,
+  payment_method VARCHAR(30),
+  stall_number INT,
   PRIMARY KEY (payment_method, stall_number),
   FOREIGN KEY (stall_number) REFERENCES MARKET_STALLS(stall_number)
 );
 
 CREATE TABLE STALL_INVENTORY_PRODUCTS
 (
-  products INT NOT NULL,
+  products VARCHAR(100),
   ,
   PRIMARY KEY (products, ),
   FOREIGN KEY () REFERENCES STALL_INVENTORY()
@@ -187,16 +187,16 @@ CREATE TABLE STALL_INVENTORY_PRODUCTS
 
 CREATE TABLE GARDEN_PLOT_ACTIVE_SEASON
 (
-  active_season INT NOT NULL,
-  garden_plot_id INT NOT NULL,
+  active_season VARCHAR(20),
+  garden_plot_id INT,
   PRIMARY KEY (active_season, garden_plot_id),
   FOREIGN KEY (garden_plot_id) REFERENCES GARDEN_PLOT(garden_plot_id)
 );
 
 CREATE TABLE WATER_ALLOTMENT_WATER_AMMOUNT
 (
-  water_ammount INT NOT NULL,
-  watering_frequency INT NOT NULL,
+  water_ammount DECIMAL(8,2),
+  watering_frequency INT,
   PRIMARY KEY (water_ammount, watering_frequency),
   FOREIGN KEY (watering_frequency) REFERENCES WATER_ALLOTMENT(watering_frequency)
 );
