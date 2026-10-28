@@ -1,3 +1,9 @@
+-- DB Creation
+drop schema if exists garden_management_system;
+create schema garden_management_system;
+
+use garden_management_system;
+
 CREATE TABLE PLANT
 (
   plant_ID INT,
@@ -10,9 +16,16 @@ CREATE TABLE PLANT
   PRIMARY KEY (plant_ID)
 );
 
-CREATE TABLE STALL_INVENTORY
+CREATE TABLE HARVEST
 (
+	plant_product_id INT,
+    plant_product_name VARCHAR(100),
+    harvested_amount INT,
+    PRIMARY KEY (plant_product_id)
 );
+
+ALTER TABLE PLANT ADD COLUMN product_id INT;
+ALTER TABLE PLANT ADD FOREIGN KEY (product_id) REFERENCES HARVEST(plant_product_id);
 
 CREATE TABLE MARKET_STALLS
 (
@@ -24,16 +37,21 @@ CREATE TABLE MARKET_STALLS
   state VARCHAR(50),
   country VARCHAR(50),
   zip VARCHAR(10),
-  ,
-  PRIMARY KEY (stall_number),
-  FOREIGN KEY () REFERENCES STALL_INVENTORY(),
-  UNIQUE (street_num),
-  UNIQUE (street_name),
-  UNIQUE (city),
-  UNIQUE (state),
-  UNIQUE (country),
-  UNIQUE (zip)
+  PRIMARY KEY (stall_number, street_num, street_name, city, state, country)
 );
+
+CREATE TABLE STALL_INVENTORY
+(
+	product_id INT,
+    product_name VARCHAR(100),
+    amount INT,
+    stall_id VARCHAR(311),
+    PRIMARY KEY (product_id),
+    FOREIGN KEY STALL_INVENTORY(product_id) REFERENCES HARVEST(plant_product_id),
+    FOREIGN KEY STALL_INVENTORY(stall_id) REFERENCES MARKET_STALLS(CONCAT(CAST(stall_number AS VARCHAR(3)), ' ', CAST(street_number AS VARCHAR(3)), ' ', street_name, ' ', city, ' ', state, ' ', country))
+);
+
+drop table STALL_INVENTORY;
 
 CREATE TABLE WATER_ALLOTMENT
 (
