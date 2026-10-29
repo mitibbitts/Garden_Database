@@ -194,83 +194,100 @@ INSERT INTO HARVEST (plant_product_id, plant_product_name, harvested_amount) VAL
   (1, 'Roma Tomatoes', 120),
   (2, 'Basil Leaves', 60),
   (3, 'Sweet Corn', 200);
+SELECT * FROM HARVEST;
 
 INSERT INTO PLANT (plant_ID, latin_name, colloquial_name, elevation, precipitation, sunlight, num_harvests, product_id) VALUES
   (1, 'Solanum lycopersicum', 'Tomato', 300, 800, 'Full sun', 3, 1),
   (2, 'Ocimum basilicum', 'Basil', 200, 600, 'Partial sun', 5, 2),
   (3, 'Zea mays', 'Corn', 250, 700, 'Full sun', 1, 3);
+SELECT * FROM PLANT;
 
 INSERT INTO MARKET_STALLS (vendor_name, stall_id, stall_number, street_num, street_name, city, state, country, zip) VALUES
   ('Green Thumb Produce', 1, 12, 45, 'Main Street', 'Kingston', 'RI', 'USA', '02881'),
   ('Harvest Hollow', 2, 7, 100, 'Market Square', 'Providence', 'RI', 'USA', '02903');
+SELECT * FROM MARKET_STALLS;
 
 INSERT INTO STALL_INVENTORY (product_id, product_name, amount, stall_id) VALUES
   (1, 'Roma Tomatoes', 80, 1),
   (2, 'Basil Leaves', 40, 1),
   (3, 'Sweet Corn', 150, 2);
+SELECT * FROM STALL_INVENTORY;
 
 INSERT INTO WATER_ALLOTMENT (watering_frequency, p_ID) VALUES
   (2, 1),
   (3, 2),
   (1, 3);
+SELECT * FROM WATER_ALLOTMENT;
 
 INSERT INTO GARDENER (employee_id, first_name, middle_name, last_name, salary, house_number, street_name, apartment_num, city, state, country, zip_code, date_of_birth, schedule, stall_id, watering_frequency) VALUES
   (1, 'Maria', 'Elena', 'Lopez', 42000.00, 12, 'Elm Street', NULL, 'Kingston', 'RI', 'USA', '02881', '1990-04-12', 'Mon-Fri 8am-4pm', 1, 2),
   (2, 'James', 'Alan', 'Carter', 38500.50, 88, 'Oak Avenue', '2B', 'Providence', 'RI', 'USA', '02903', '1985-09-30', 'Tue-Sat 7am-3pm', 2, 3);
+SELECT * FROM GARDENER;
 
 INSERT INTO GARDEN_PLOT (minimum_gardeners_needed, garden_plot_id, p_ID) VALUES
   (2, 1, 1),
   (1, 2, 2),
   (3, 3, 3);
+SELECT * FROM GARDEN_PLOT;
 
 INSERT INTO CARETAKER (p_ID, employee_id) VALUES
   (1, 1),
   (2, 1),
   (3, 2);
+SELECT * FROM CARETAKER;
 
 INSERT INTO LISTING (p_ID, stall_id) VALUES
   (1, 1),
   (2, 1),
   (3, 2);
+SELECT * FROM LISTING;
 
 INSERT INTO WORK_SCHEDULED (garden_plot_id, employee_id) VALUES
   (1, 1),
   (2, 1),
   (3, 2);
+SELECT * FROM WORK_SCHEDULED;
 
 INSERT INTO PLANT_CATEGORY (category, p_ID) VALUES
   ('Vegetable', 1),
   ('Herb', 2),
   ('Grain', 3);
+SELECT * FROM PLANT_CATEGORY;
 
 INSERT INTO PLANT_SEASONS_GROWING (seasons_growing, p_ID) VALUES
   ('Summer', 1),
   ('Spring', 2),
   ('Summer', 2),
   ('Summer', 3);
+SELECT * FROM PLANT_SEASONS_GROWING;
 
 INSERT INTO GARDENER_ADDRESS (address, employee_id) VALUES
   ('12 Elm Street, Kingston, RI 02881', 1),
   ('88 Oak Avenue Apt 2B, Providence, RI 02903', 2);
+SELECT * FROM GARDENER_ADDRESS;
 
 INSERT INTO GARDENER_PHONE_NUMBER (phone_number, employee_id) VALUES
   ('401-555-0101', 1),
   ('401-555-0102', 2);
+SELECT * FROM GARDENER_PHONE_NUMBER;
 
 INSERT INTO MARKET_STALLS_PAYMENT_METHOD (payment_method, stall_id) VALUES
   ('Cash', 1),
   ('Credit Card', 1),
   ('Cash', 2);
+SELECT * FROM MARKET_STALLS_PAYMENT_METHOD;
 
 INSERT INTO GARDEN_PLOT_ACTIVE_SEASON (active_season, garden_plot_id) VALUES
   ('Summer', 1),
   ('Spring', 2),
   ('Summer', 3);
+SELECT * FROM GARDEN_PLOT_ACTIVE_SEASON;
 
 INSERT INTO WATER_ALLOTMENT_WATER_AMOUNT (water_amount, watering_frequency) VALUES
   (1.50, 1),
   (2.00, 2),
   (2.50, 3);
+SELECT * FROM WATER_ALLOTMENT_WATER_AMOUNT;
 
 
 ##==============
