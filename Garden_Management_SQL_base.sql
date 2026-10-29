@@ -419,7 +419,7 @@ SELECT p.plant_ID, p.colloquial_name,
        h.plant_product_id, h.plant_product_name,
        h.harvested_amount
 FROM PLANT AS p
-JOIN HARVEST AS h ON p.plant_ID = h.p_ID
+JOIN HARVEST AS h ON p.product_id = h.plant_product_id
 WHERE LOWER(p.colloquial_name) LIKE '%tomato%'
 ORDER BY h.plant_product_name;
 
