@@ -1,91 +1,96 @@
+-- Garden Management: search queries aligned with Garden_Management_SQL_base (1).sql
+-- Run the base schema/data script before running these searches.
+-- Table and column names follow the base file's naming conventions.
+-- Example filters are selected to match the sample rows in that file.
+USE garden_management_system;
 
 -- 1. Find plants by common or scientific name.
-SELECT plantId, latinName, colloquialName
-FROM plant
-WHERE LOWER(latinName) LIKE '%tomato%'
-   OR LOWER(colloquialName) LIKE '%tomato%'
-ORDER BY colloquialName;
+SELECT plant_ID, latin_name, colloquial_name
+FROM PLANT
+WHERE LOWER(latin_name) LIKE '%tomato%'
+   OR LOWER(colloquial_name) LIKE '%tomato%'
+ORDER BY colloquial_name;
 
 -- 2. Find plants suitable for the given growing conditions.
--- Change the bounds to match the units used in your data.
-SELECT plantId, colloquialName, elevation, precipitation, sunlight
-FROM plant
-WHERE sunlight BETWEEN 4 AND 8
-  AND precipitation >= 20
-ORDER BY sunlight DESC;
+-- sunlight is VARCHAR, e.g. 'Full sun' or 'Partial sun', not a numeric value.
+SELECT plant_ID, colloquial_name, elevation, precipitation, sunlight
+FROM PLANT
+WHERE LOWER(sunlight) = 'full sun'
+  AND precipitation >= 700
+ORDER BY precipitation DESC;
 
 -- 3. Find plants in a given category.
-SELECT p.plantId, p.latinName, p.colloquialName, pc.category
-FROM plant AS p
-JOIN plantCategory AS pc ON p.plantId = pc.plantId
+SELECT p.plant_ID, p.latin_name, p.colloquial_name, pc.category
+FROM PLANT AS p
+JOIN PLANT_CATEGORY AS pc ON p.plant_ID = pc.p_ID
 WHERE LOWER(pc.category) = 'vegetable'
-ORDER BY p.colloquialName;
+ORDER BY p.colloquial_name;
 
 -- 4. Find plants that grow in a particular season.
-SELECT p.plantId, p.colloquialName, psg.seasonsGrowing
-FROM plant AS p
-JOIN plantSeasonsGrowing AS psg ON p.plantId = psg.plantId
-WHERE LOWER(psg.seasonsGrowing) = 'summer'
-ORDER BY p.colloquialName;
+SELECT p.plant_ID, p.colloquial_name, psg.seasons_growing
+FROM PLANT AS p
+JOIN PLANT_SEASONS_GROWING AS psg ON p.plant_ID = psg.p_ID
+WHERE LOWER(psg.seasons_growing) = 'summer'
+ORDER BY p.colloquial_name;
 
 -- 5. Find garden plots active in a given season, with their plants.
-SELECT gp.gardenPlotId, p.colloquialName, gpas.activeSeason,
-       gp.minimumGardenersNeeded
-FROM gardenPlot AS gp
-JOIN plant AS p ON gp.plantId = p.plantId
-JOIN gardenPlotActiveSeason AS gpas ON gp.gardenPlotId = gpas.gardenPlotId
-WHERE LOWER(gpas.activeSeason) = 'summer'
-ORDER BY gp.gardenPlotId;
+SELECT gp.garden_plot_id, p.colloquial_name, gpas.active_season,
+       gp.minimum_gardeners_needed
+FROM GARDEN_PLOT AS gp
+JOIN PLANT AS p ON gp.p_ID = p.plant_ID
+JOIN GARDEN_PLOT_ACTIVE_SEASON AS gpas
+  ON gp.garden_plot_id = gpas.garden_plot_id
+WHERE LOWER(gpas.active_season) = 'summer'
+ORDER BY gp.garden_plot_id;
 
 -- 6. List gardeners assigned to a specific plot.
-SELECT gp.gardenPlotId, g.employeeId, g.firstName, g.lastName, g.schedule
-FROM gardenPlot AS gp
-JOIN workScheduled AS ws ON gp.gardenPlotId = ws.gardenPlotId
-JOIN gardener AS g ON ws.employeeId = g.employeeId
-WHERE gp.gardenPlotId = 1
-ORDER BY g.lastName, g.firstName;
+SELECT gp.garden_plot_id, g.employee_id, g.first_name, g.last_name, g.schedule
+FROM GARDEN_PLOT AS gp
+JOIN WORK_SCHEDULED AS ws ON gp.garden_plot_id = ws.garden_plot_id
+JOIN GARDENER AS g ON ws.employee_id = g.employee_id
+WHERE gp.garden_plot_id = 1
+ORDER BY g.last_name, g.first_name;
 
 -- 7. Identify garden plots with fewer assigned gardeners than required.
-SELECT gp.gardenPlotId, p.colloquialName,
-       gp.minimumGardenersNeeded,
-       COUNT(ws.employeeId) AS assignedGardeners,
-       gp.minimumGardenersNeeded - COUNT(ws.employeeId) AS gardenersNeeded
-FROM gardenPlot AS gp
-JOIN plant AS p ON gp.plantId = p.plantId
-LEFT JOIN workScheduled AS ws ON gp.gardenPlotId = ws.gardenPlotId
-GROUP BY gp.gardenPlotId, p.colloquialName, gp.minimumGardenersNeeded
-HAVING COUNT(ws.employeeId) < gp.minimumGardenersNeeded
-ORDER BY gardenersNeeded DESC, gp.gardenPlotId;
+SELECT gp.garden_plot_id, p.colloquial_name,
+       gp.minimum_gardeners_needed,
+       COUNT(ws.employee_id) AS assignedGardeners,
+       gp.minimum_gardeners_needed - COUNT(ws.employee_id) AS gardenersNeeded
+FROM GARDEN_PLOT AS gp
+JOIN PLANT AS p ON gp.p_ID = p.plant_ID
+LEFT JOIN WORK_SCHEDULED AS ws ON gp.garden_plot_id = ws.garden_plot_id
+GROUP BY gp.garden_plot_id, p.colloquial_name, gp.minimum_gardeners_needed
+HAVING COUNT(ws.employee_id) < gp.minimum_gardeners_needed
+ORDER BY gardenersNeeded DESC, gp.garden_plot_id;
 
 -- 8. Search gardeners by first or last name.
-SELECT employeeId, firstName, lastName, schedule
-FROM gardener
-WHERE LOWER(firstName) LIKE '%ann%'
-   OR LOWER(lastName) LIKE '%ann%'
-ORDER BY lastName, firstName;
+SELECT employee_id, first_name, last_name, schedule
+FROM GARDENER
+WHERE LOWER(first_name) LIKE '%maria%'
+   OR LOWER(last_name) LIKE '%maria%'
+ORDER BY last_name, first_name;
 
 -- 9. Find the gardeners responsible for a particular plant.
-SELECT p.plantId, p.colloquialName, g.employeeId, g.firstName, g.lastName
-FROM plant AS p
-JOIN caretaker AS c ON p.plantId = c.plantId
-JOIN gardener AS g ON c.employeeId = g.employeeId
-WHERE LOWER(p.colloquialName) LIKE '%tomato%'
-ORDER BY g.lastName, g.firstName;
+SELECT p.plant_ID, p.colloquial_name, g.employee_id, g.first_name, g.last_name
+FROM PLANT AS p
+JOIN CARETAKER AS c ON p.plant_ID = c.p_ID
+JOIN GARDENER AS g ON c.employee_id = g.employee_id
+WHERE LOWER(p.colloquial_name) LIKE '%tomato%'
+ORDER BY g.last_name, g.first_name;
 
 -- 10. Find watering requirements for a plant.
-SELECT p.plantId, p.colloquialName, wa.wateringFrequency, wawa.waterAmount
-FROM plant AS p
-JOIN waterAllotment AS wa ON p.plantId = wa.plantId
-LEFT JOIN waterAllotmentWaterAmount AS wawa
-    ON wa.wateringFrequency = wawa.wateringFrequency
-WHERE LOWER(p.colloquialName) LIKE '%tomato%'
-ORDER BY wa.wateringFrequency;
+SELECT p.plant_ID, p.colloquial_name, wa.watering_frequency, wawa.water_amount
+FROM PLANT AS p
+JOIN WATER_ALLOTMENT AS wa ON p.plant_ID = wa.p_ID
+LEFT JOIN WATER_ALLOTMENT_WATER_AMOUNT AS wawa
+  ON wa.watering_frequency = wawa.watering_frequency
+WHERE LOWER(p.colloquial_name) LIKE '%tomato%'
+ORDER BY wa.watering_frequency;
 
 -- 11. Find market stalls where a named plant is listed for sale.
-SELECT ms.stallNumber, ms.name AS stallName, ms.city, ms.state,
-       p.plantId, p.colloquialName
-FROM marketStalls AS ms
-JOIN listing AS l ON ms.stallNumber = l.stallNumber
-JOIN plant AS p ON l.plantId = p.plantId
-WHERE LOWER(p.colloquialName) LIKE '%tomato%'
-ORDER BY ms.name;
+-- LISTING links on stall_id and p_ID, not stall_number/plantId.
+SELECT ms.stall_id, ms.stall_number, ms.vendor_name,
+       ms.city, ms.state, p.plant_ID, p.colloquial_name
+FROM MARKET_STALLS AS ms
+JOIN LISTING AS l ON ms.stall_id = l.stall_id
+JOIN PLANT AS p ON l.p_ID = p.plant_ID
