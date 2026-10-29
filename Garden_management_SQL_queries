@@ -1,7 +1,5 @@
--- Garden Management: search queries aligned with Garden_Management_SQL_base (1).sql
--- Run the base schema/data script before running these searches.
--- Table and column names follow the base file's naming conventions.
--- Example filters are selected to match the sample rows in that file.
+
+
 USE garden_management_system;
 
 -- 1. Find plants by common or scientific name.
