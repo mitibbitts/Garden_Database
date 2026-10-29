@@ -1,3 +1,4 @@
+
 USE garden_management_system;
 
 -- 1. Find plants by common or scientific name.
@@ -8,6 +9,7 @@ WHERE LOWER(latin_name) LIKE '%tomato%'
 ORDER BY colloquial_name;
 
 -- 2. Find plants suitable for given growing conditions.
+-- sunlight is stored as text, not a number.
 SELECT plant_ID, colloquial_name, elevation, precipitation, sunlight
 FROM PLANT
 WHERE LOWER(sunlight) = 'full sun'
@@ -108,6 +110,7 @@ WHERE LOWER(si.product_name) LIKE '%tomato%'
 ORDER BY ms.vendor_name, si.product_name;
 
 -- 13. Find gardeners and assigned watering frequencies.
+-- Replacement for the horticulture training query.
 SELECT g.employee_id, g.first_name, g.last_name,
        g.schedule, wa.watering_frequency,
        p.colloquial_name
@@ -118,11 +121,12 @@ JOIN PLANT AS p ON wa.p_ID = p.plant_ID
 ORDER BY g.last_name, g.first_name;
 
 -- 14. Find harvest products associated with a plant.
+-- Replacement for the horticulture class query.
 SELECT p.plant_ID, p.colloquial_name,
        h.plant_product_id, h.plant_product_name,
        h.harvested_amount
 FROM PLANT AS p
-JOIN HARVEST AS h ON p.product_id = h.plant_product_id
+JOIN HARVEST AS h ON p.plant_ID = h.p_ID
 WHERE LOWER(p.colloquial_name) LIKE '%tomato%'
 ORDER BY h.plant_product_name;
 
