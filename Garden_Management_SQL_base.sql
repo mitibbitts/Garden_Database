@@ -440,3 +440,111 @@ FROM MARKET_STALLS AS ms
 JOIN GARDENER AS g ON ms.stall_id = g.stall_id
 WHERE ms.stall_id = 1
 ORDER BY g.last_name, g.first_name;
+
+
+##==============
+## Indexes
+##==============
+-- Primary keys and foreign keys are already indexed by InnoDB. Composite PKs such as
+-- PLANT_CATEGORY(category, p_ID) and PLANT_SEASONS_GROWING(seasons_growing, p_ID) already
+-- cover lookups by category/season, so no extra index is needed there.
+-- The indexes below target the columns used in the search queries above.
+
+-- Plant lookup by common / scientific name (queries 1, 9, 10, 11, 14)
+CREATE INDEX idx_plant_colloquial_name ON PLANT (colloquial_name);
+CREATE INDEX idx_plant_latin_name ON PLANT (latin_name);
+
+-- Growing-condition search (query 2): equality on sunlight, range on precipitation
+CREATE INDEX idx_plant_sunlight_precip ON PLANT (sunlight, precipitation);
+
+-- Gardener search and ordering by name (queries 6, 8, 9, 13, 16)
+CREATE INDEX idx_gardener_name ON GARDENER (last_name, first_name);
+
+-- Vendor and location lookups for market stalls
+CREATE INDEX idx_stall_vendor_name ON MARKET_STALLS (vendor_name);
+CREATE INDEX idx_stall_city_state ON MARKET_STALLS (city, state);
+
+-- Inventory search by product name (query 12)
+CREATE INDEX idx_stall_inventory_product_name ON STALL_INVENTORY (product_name);
+
+SHOW INDEX FROM PLANT;
+SHOW INDEX FROM GARDENER;
+
+-- Verify an index is used:
+EXPLAIN SELECT plant_ID, colloquial_name FROM PLANT WHERE colloquial_name = 'Tomato';
+
+
+##==============
+## Views
+##==============
+
+-- View 1: Plant catalog with product, categories and growing seasons in one row
+CREATE OR REPLACE VIEW v_plant_overview AS
+SELECT p.plant_ID, p.colloquial_name, p.latin_name, p.sunlight,
+       p.elevation, p.precipitation, p.num_harvests,
+       h.plant_product_name,
+       (SELECT GROUP_CONCAT(pc.category ORDER BY pc.category SEPARATOR ', ')
+          FROM PLANT_CATEGORY pc WHERE pc.p_ID = p.plant_ID) AS categories,
+       (SELECT GROUP_CONCAT(psg.seasons_growing ORDER BY psg.seasons_growing SEPARATOR ', ')
+          FROM PLANT_SEASONS_GROWING psg WHERE psg.p_ID = p.plant_ID) AS growing_seasons
+FROM PLANT p
+LEFT JOIN HARVEST h ON p.product_id = h.plant_product_id;
+
+-- View 2: Plots that are understaffed (reuses logic of query 7)
+CREATE OR REPLACE VIEW v_understaffed_plots AS
+SELECT gp.garden_plot_id, p.colloquial_name,
+       gp.minimum_gardeners_needed,
+       COUNT(ws.employee_id) AS assigned_gardeners,
+       gp.minimum_gardeners_needed - COUNT(ws.employee_id) AS gardeners_needed
+FROM GARDEN_PLOT gp
+JOIN PLANT p ON gp.p_ID = p.plant_ID
+LEFT JOIN WORK_SCHEDULED ws ON gp.garden_plot_id = ws.garden_plot_id
+GROUP BY gp.garden_plot_id, p.colloquial_name, gp.minimum_gardeners_needed
+HAVING COUNT(ws.employee_id) < gp.minimum_gardeners_needed;
+
+-- View 3: Gardener roster with contact info, stall, and plant count (hides salary / birth date)
+CREATE OR REPLACE VIEW v_gardener_roster AS
+SELECT g.employee_id,
+       CONCAT(g.first_name, ' ', g.last_name) AS full_name,
+       g.schedule,
+       gpn.phone_number,
+       ms.vendor_name AS assigned_stall,
+       (SELECT COUNT(*) FROM CARETAKER c WHERE c.employee_id = g.employee_id) AS plants_cared_for
+FROM GARDENER g
+LEFT JOIN GARDENER_PHONE_NUMBER gpn ON g.employee_id = gpn.employee_id
+LEFT JOIN MARKET_STALLS ms ON g.stall_id = ms.stall_id;
+
+-- View 4: Stall inventory with location and accepted payment methods
+CREATE OR REPLACE VIEW v_stall_inventory_detail AS
+SELECT ms.stall_id, ms.vendor_name, ms.stall_number, ms.city, ms.state,
+       si.product_name, si.amount,
+       (SELECT GROUP_CONCAT(m.payment_method ORDER BY m.payment_method SEPARATOR ', ')
+          FROM MARKET_STALLS_PAYMENT_METHOD m WHERE m.stall_id = ms.stall_id) AS payment_methods
+FROM MARKET_STALLS ms
+JOIN STALL_INVENTORY si ON ms.stall_id = si.stall_id;
+
+-- View 5: Watering schedule per plant
+CREATE OR REPLACE VIEW v_watering_schedule AS
+SELECT p.plant_ID, p.colloquial_name,
+       wa.watering_frequency, wawa.water_amount
+FROM PLANT p
+JOIN WATER_ALLOTMENT wa ON p.plant_ID = wa.p_ID
+LEFT JOIN WATER_ALLOTMENT_WATER_AMOUNT wawa
+  ON wa.watering_frequency = wawa.watering_frequency;
+
+-- View 6: Harvest produced vs. amount still unaccounted for after stocking stalls
+CREATE OR REPLACE VIEW v_harvest_vs_stock AS
+SELECT h.plant_product_id, h.plant_product_name, h.harvested_amount,
+       COALESCE(SUM(si.amount), 0) AS stocked_at_stalls,
+       h.harvested_amount - COALESCE(SUM(si.amount), 0) AS remaining
+FROM HARVEST h
+LEFT JOIN STALL_INVENTORY si ON h.plant_product_id = si.product_id
+GROUP BY h.plant_product_id, h.plant_product_name, h.harvested_amount;
+
+-- Sample queries against the views
+SELECT * FROM v_plant_overview;
+SELECT * FROM v_understaffed_plots;
+SELECT * FROM v_gardener_roster;
+SELECT * FROM v_stall_inventory_detail WHERE payment_methods LIKE '%Credit Card%';
+SELECT * FROM v_watering_schedule ORDER BY watering_frequency;
+SELECT * FROM v_harvest_vs_stock;
